@@ -214,3 +214,9 @@ def test_heat_map_with_time_gradient(gradient):
     plugins.HeatMapWithTime([[[48.0, 5.0]]], gradient=gradient).add_to(m)
     out = normalize(m._parent.render())
     assert 'gradient: {0.4: "blue",1.0: "red",}' in out
+
+
+@pytest.mark.parametrize("weight", [np.nan, np.inf, -np.inf])
+def test_nonfinite_weight_in_later_frame(weight):
+    with pytest.raises(ValueError, match="finite"):
+        plugins.HeatMapWithTime([[[48, 5]], [[49, 6, weight]]])

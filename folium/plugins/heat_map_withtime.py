@@ -1,3 +1,4 @@
+import math
 from collections.abc import Iterable
 from typing import Any, Literal, TypeAlias, TypeVar
 
@@ -317,11 +318,17 @@ class HeatMapWithTime(JSCSSMixin, Layer):
         self._name = "HeatMap"
         self._control_name = self.get_name() + "Control"
 
+        def convert_weight(value: Any) -> float:
+            weight = float(value)
+            if not math.isfinite(weight):
+                raise ValueError("Heat map weights must be finite.")
+            return weight
+
         # Input data.
         # Plain floats and strings, so that numpy and pandas input renders as JSON.
         self.data = [
             [
-                validate_location(point[:2]) + [float(w) for w in point[2:]]
+                validate_location(point[:2]) + [convert_weight(w) for w in point[2:]]
                 for point in map(list, if_pandas_df_convert_to_numpy(frame))
             ]
             for frame in data
